@@ -29,7 +29,14 @@
     },
     {
       "description": "Don't delay lockfile maintenance or updates with no single release, such as pins and rollbacks, as Renovate's own npm and PyPI presets don't (ADR 029 in todofixthis/cookiecutter-py).",
-      "matchUpdateTypes": ["bump", "lockFileMaintenance", "lockfileUpdate", "pin", "replacement", "rollback"],
+      "matchUpdateTypes": [
+        "bump",
+        "lockFileMaintenance",
+        "lockfileUpdate",
+        "pin",
+        "replacement",
+        "rollback"
+      ],
       "minimumReleaseAge": null
     },
     {
