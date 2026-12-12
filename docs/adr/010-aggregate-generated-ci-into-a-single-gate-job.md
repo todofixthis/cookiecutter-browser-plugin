@@ -59,7 +59,7 @@ skip means a dependency failed.
 - `needs` reaches only jobs in the same workflow, so blocking checks go in `build.yml`. A job in a new workflow file would never block a merge, so `test_bake.py` fails if `build.yml` stops being the only workflow.
 - A job skipped on purpose by an `if:` condition still goes in `gate`'s `needs`. The fail step then tests that job's `needs.<job>.result` alone, tolerating `skipped` for it, rather than `contains(needs.*.result, 'skipped')`, and `test_bake.py`'s gate test changes with it.
 - A workflow-level `paths:` or `branches:` filter would skip `gate` too, leaving the required check unreported and the PR blocked.
-- This decision binds generated projects only. This repo's own CI stays as it is, under its hand-made `default` ruleset, which requires `test`, `type-check` and `generate` on `main`. Bringing this repo under the module is a separate decision.
+- This decision binds generated projects only. ~~This repo's own CI stays as it is, under its hand-made `default` ruleset, which requires `test`, `type-check` and `generate` on `main`.~~ (ADR 012 brings this repo under the module, with a `gate` of its own.) ~~Bringing this repo under the module is a separate decision.~~
 - A PR from a fork gets no `gate`, since its pushes run in the fork, so it can't merge without an admin bypass.
 - Projects already generated don't get the job, since cookiecutter has no update path. Add it by hand before applying the module to one.
 

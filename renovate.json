@@ -20,7 +20,7 @@
   ],
   "lockFileMaintenance": {
     "automerge": true,
-    "description": "Refresh this repo's uv.lock and the template's pnpm-lock.yaml weekly, merging once CI passes, so transitive fixes arrive without direct pins (ADR 008).",
+    "description": "Refresh this repo's uv.lock and .terraform.lock.hcl and the template's pnpm-lock.yaml weekly, merging once CI passes, so transitive fixes arrive without direct pins (ADR 008).",
     "enabled": true
   },
   "packageRules": [
@@ -56,6 +56,12 @@
       "schedule": [
         "* 0-3 1 * *"
       ]
+    },
+    {
+      "description": "Never bump the GitHub provider's major in infra/github/: the todofixthis Terraform module owns that constraint, so a new major arrives with a module release, raised alongside the module pin (ADR 012; ADR 008 in todofixthis/terraform-github-repository).",
+      "enabled": false,
+      "matchPackageNames": ["integrations/github"],
+      "matchUpdateTypes": ["major"]
     }
   ],
   "rebaseWhen": "behind-base-branch"
