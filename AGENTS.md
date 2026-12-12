@@ -61,6 +61,12 @@ Place comments on the line preceding the code they document, not as trailing com
 - Do not list individual files; list high-level directories so the agent knows where to look.
 - Aim for concise style that optimises token count without sacrificing clarity.
 
+## Alignment with cookiecutter-py
+
+todofixthis/cookiecutter-py is the reference template (ADR 013). Every convention is shared except those of the generated project's own language and build tool (TypeScript, WXT, pnpm here) and, until this repo moves to copier, those that depend on copier, which are part of that gap: name them rather than imitate them under cookiecutter. The rest are shared: CI's `gate`, Renovate config, the ADR and agent workflow, GitHub settings, commit and branch practice, and this repo's own Python harness all count. Before adding or changing a shared convention, check how cookiecutter-py does it and follow it, unless an ADR here records why not. If you can't read cookiecutter-py, stop and ask rather than inventing a convention.
+
+This repo lags while nothing is generated from it. A gap from cookiecutter-py you meet is expected: name it to the maintainer, never fix it unasked. Aligning refactors, however large (moving to copier included), are in scope once the maintainer asks. Where this repo settles a shared convention first, name it to the maintainer as a candidate for cookiecutter-py.
+
 ## Branches
 
 - `develop` — the default branch, which cookiecutter bakes from; open every PR against it
