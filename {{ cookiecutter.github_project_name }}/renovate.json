@@ -41,8 +41,19 @@
     },
     {
       "description": "Offer releases from todofixthis's own repos at once (ADR 030 in todofixthis/cookiecutter-py). The package name must be todofixthis's as well as the source URL, since a registry takes the source URL from the publisher's own metadata. Only the datasources listed qualify, so a registry added later stays delayed until someone checks who controls its names.",
-      "matchDatasources": ["git-refs", "git-tags", "github-digest", "github-releases", "github-tags", "pypi"],
-      "matchPackageNames": ["https://github.com/todofixthis/**", "phx-*", "todofixthis/**"],
+      "matchDatasources": [
+        "git-refs",
+        "git-tags",
+        "github-digest",
+        "github-releases",
+        "github-tags",
+        "pypi"
+      ],
+      "matchPackageNames": [
+        "https://github.com/todofixthis/**",
+        "phx-*",
+        "todofixthis/**"
+      ],
       "matchSourceUrls": ["https://github.com/todofixthis/**"],
       "minimumReleaseAge": null
     },
