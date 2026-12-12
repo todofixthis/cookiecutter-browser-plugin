@@ -1,8 +1,10 @@
-# Bakes a real project from this template with cookiecutter and validates the
-# result the same way a maintainer of a generated project would: lint,
-# type-check, test, build both targets, e2e-test the Chromium build, and
-# build its docs.
-name: Generate and Validate
+# This repo's CI. `test` and `type-check` cover its own Python tooling;
+# `generate` bakes a real project from this template with cookiecutter and
+# validates the result the same way a maintainer of a generated project would:
+# lint, type-check, test, build both targets, e2e-test the Chromium build, and
+# build its docs. `gate` is the one check the rulesets require (ADR 012), and a
+# job's needs can't reach another workflow, so every job it checks lives here.
+name: CI
 
 on:
   push: ~
@@ -10,8 +12,43 @@ on:
 permissions:
   contents: read
 
+# Log lines are prefixed to be scannable: ✅ done, ❌ failed, ▶️ starting.
 jobs:
-  # Also runs Renovate's own validator on this repo's config and the baked
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Clone repo
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version-file: "pyproject.toml"
+      - name: Install dependencies
+        run: uv sync --group ci
+      - name: Run tests
+        run: uv run pytest
+
+  type-check:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Clone repo
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version-file: "pyproject.toml"
+      - name: Install dependencies
+        run: uv sync --group ci
+      - name: Type checking
+        run: uv run mypy hooks test
+
+  # `generate` also runs Renovate's own validator on this repo's config and the baked
   # project's, each from the directory holding it (ADR 011).
   # With no renovate.json in its working directory the validator passes
   # having checked nothing, so each step checks the file exists first. Its
@@ -80,3 +117,28 @@ jobs:
       - name: Build the generated project's docs
         run: pnpm typedoc
         working-directory: baked/my-browser-plugin
+
+  # Passes only when every job it needs succeeded: nothing here is conditional,
+  # so a skip, a cancel or a result GitHub adds later all fail. Keep every job it
+  # needs free of a matrix, since needs reported a matrix leg cancelled before
+  # it got a runner as success or skipped (ADR 012). The results are printed
+  # even on a pass, so a red run with a green gate shows what needs reported.
+  gate:
+    needs: [generate, test, type-check]
+    if: always()
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Fail unless every needed job passed
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: |
+          echo "▶️ needed job results:"
+          jq -r 'to_entries[] | "\(.key): \(.value.result)"' <<<"$NEEDS"
+          bad=$(jq -r 'to_entries[] | select(.value.result != "success") | "\(.key): \(.value.result)"' <<<"$NEEDS")
+          if [ -n "$bad" ]; then
+            echo "❌ needed jobs that didn't pass:"
+            echo "$bad"
+            exit 1
+          fi
+          echo "✅ every needed job passed"

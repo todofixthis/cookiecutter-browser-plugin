@@ -1,7 +1,6 @@
 # cookiecutter-browser-plugin
 
-[![CI](https://github.com/todofixthis/cookiecutter-browser-plugin/actions/workflows/ci.yml/badge.svg)](https://github.com/todofixthis/cookiecutter-browser-plugin/actions/workflows/ci.yml)
-[![Generate and Validate](https://github.com/todofixthis/cookiecutter-browser-plugin/actions/workflows/generate-and-validate.yml/badge.svg)](https://github.com/todofixthis/cookiecutter-browser-plugin/actions/workflows/generate-and-validate.yml)
+[![CI](https://github.com/todofixthis/cookiecutter-browser-plugin/actions/workflows/generate-and-validate.yml/badge.svg)](https://github.com/todofixthis/cookiecutter-browser-plugin/actions/workflows/generate-and-validate.yml)
 
 A [cookiecutter](https://cookiecutter.readthedocs.io/) template for new browser extension projects, wired up with `WXT`, `pnpm`, Playwright, TypeDoc/ReadTheDocs docs, and the shared `phx` agent tooling from the start. Firefox is the primary target; Chromium is also supported.
 

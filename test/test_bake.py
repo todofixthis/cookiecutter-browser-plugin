@@ -211,6 +211,26 @@ TEMPLATE_BUILD_YML = (
 )
 
 
+def test_root_ci_has_gate_needing_every_job() -> None:
+    """This repo's ``gate`` needs every other job, so each one blocks a merge."""
+    jobs: dict[str, dict[str, Any]] = yaml.safe_load(
+        GENERATE_YML.read_text(encoding="utf-8")
+    )["jobs"]
+    gate = jobs["gate"]
+    assert set(gate["needs"]) == set(jobs) - {"gate"}
+    assert gate["if"] == "always()"
+    assert not any("matrix" in job.get("strategy", {}) for job in jobs.values())
+    fail_step = "".join(step.get("run", "") for step in gate["steps"])
+    assert '!= "success"' in fail_step
+    assert "exit 1" in fail_step
+
+
+def test_root_ci_is_one_workflow() -> None:
+    """This repo has one workflow, since ``gate``'s needs can't reach another."""
+    workflows = TEMPLATE_ROOT / ".github" / "workflows"
+    assert [path.name for path in workflows.iterdir()] == ["generate-and-validate.yml"]
+
+
 @pytest.mark.parametrize(
     "workflow",
     [GENERATE_YML, TEMPLATE_BUILD_YML],

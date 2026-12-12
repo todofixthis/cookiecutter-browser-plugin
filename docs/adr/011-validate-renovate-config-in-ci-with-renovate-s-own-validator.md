@@ -79,7 +79,7 @@ Option 2. Only Renovate's own validator catches the faults that silently stop up
 `--strict` turns a deprecation into a failure while it is still cheap to fix. Option 3 would
 tie a CI tool's dependency tree to the shipped extension's. Here the validator runs in
 `generate`, which already bakes the project and sets up its Node, and which the ruleset
-requires; a job of its own would merge red. It runs with no file argument, from the directory
+requires; a job of its own would merge red (ADR 012: this repo's `gate`, now the only required check, needs every job, so this no longer holds). It runs with no file argument, from the directory
 holding each config, so it checks the file a project receives. Each step first checks
 `renovate.json` exists, since the validator passes on a directory without one. Install
 scripts stay on, for `re2`.
