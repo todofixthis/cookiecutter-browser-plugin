@@ -2,6 +2,8 @@
 
 import json
 import re
+import shutil
+import subprocess
 from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
@@ -20,15 +22,80 @@ RE_UNRENDERED_JINJA = re.compile(r"\{\{.*cookiecutter[^}]*\}\}")
 SKIP_SUFFIXES = {".png", ".ico"}
 
 
+def export_tracked_files(repo: Path, export: Path) -> None:
+    """Copies the files git tracks in ``repo``, as they stand on disk, to ``export``.
+
+    Because the template has a pre-prompt hook, cookiecutter copies the
+    whole template directory before baking, untracked and gitignored files
+    included, and a dangling symlink among them (a venv made on another
+    machine) aborts the copy. Baking from this export instead sees only what
+    git tracks, as CI's clean checkout does, while uncommitted edits to
+    tracked files still reach the bake. A new file bakes once it is staged.
+
+    Args:
+        repo: The root of the git checkout to export.
+        export: An existing directory to copy the tracked files into.
+    """
+    listing = subprocess.run(
+        ["git", "ls-files", "-z", "--cached", "--deduplicate"],
+        capture_output=True,
+        check=True,
+        cwd=repo,
+    ).stdout.decode()
+    for name in filter(None, listing.split("\0")):
+        source = repo / name
+        # Skip a tracked file deleted from the working tree but not yet
+        # staged. is_symlink() comes first because exists() follows a link.
+        if not source.is_symlink() and not source.exists():
+            continue
+        target = export / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        if source.is_symlink():
+            target.symlink_to(source.readlink())
+        else:
+            shutil.copy2(source, target)
+
+
+@pytest.fixture(scope="session")
+def template_source(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    """Exports this checkout's tracked files for cookiecutter to bake."""
+    export = tmp_path_factory.mktemp("template")
+    export_tracked_files(TEMPLATE_ROOT, export)
+    return export
+
+
 @pytest.fixture
-def baked_project(tmp_path: Path) -> Iterator[Path]:
+def baked_project(template_source: Path, tmp_path: Path) -> Iterator[Path]:
     """Bakes the template with its default answers into a temp directory."""
     output_dir = cookiecutter(
-        str(TEMPLATE_ROOT),
+        str(template_source),
         no_input=True,
         output_dir=str(tmp_path),
     )
     yield Path(output_dir)
+
+
+def test_export_copies_only_tracked_files(tmp_path: Path) -> None:
+    """The export holds tracked edits and links, not untracked or deleted files."""
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    subprocess.run(["git", "init", "-q"], check=True, cwd=repo)
+    (repo / "tracked.txt").write_text("staged", encoding="utf-8")
+    (repo / "deleted.txt").write_text("staged", encoding="utf-8")
+    (repo / "link.txt").symlink_to("tracked.txt")
+    subprocess.run(["git", "add", "."], check=True, cwd=repo)
+    (repo / "tracked.txt").write_text("edited", encoding="utf-8")
+    (repo / "deleted.txt").unlink()
+    (repo / ".venv.broken" / "bin").mkdir(parents=True)
+    (repo / ".venv.broken" / "bin" / "python").symlink_to("/nonexistent")
+    export = tmp_path / "export"
+    export.mkdir()
+
+    export_tracked_files(repo, export)
+
+    assert sorted(path.name for path in export.iterdir()) == ["link.txt", "tracked.txt"]
+    assert (export / "tracked.txt").read_text(encoding="utf-8") == "edited"
+    assert (export / "link.txt").readlink() == Path("tracked.txt")
 
 
 def test_bakes_without_error(baked_project: Path) -> None:
