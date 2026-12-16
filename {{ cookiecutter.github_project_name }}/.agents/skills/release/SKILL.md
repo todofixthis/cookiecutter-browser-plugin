@@ -216,7 +216,7 @@ Because `develop` now contains all of `main`'s commits, the histories no longer 
 # {{ cookiecutter.project_name }} v<version>
 
 > [!CAUTION]
-> **Alpha software — here be dragons**
+> **Pre-release software — here be dragons**
 > This is an early release. APIs, configuration formats, and CLI flags may change without notice in future versions. Bugs and crashes are possible.
 
 <one-sentence summary of the release character>
