@@ -21,6 +21,10 @@ def main() -> None:
     shutil.rmtree(claude_skills)
     claude_skills.symlink_to(Path("..") / ".agents" / "skills")
 
+    claude_rules = project_root / ".claude" / "rules"
+    shutil.rmtree(claude_rules)
+    claude_rules.symlink_to(Path("..") / ".agents" / "rules")
+
 
 if __name__ == "__main__":
     main()

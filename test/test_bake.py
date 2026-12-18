@@ -162,6 +162,13 @@ def test_claude_skills_stays_a_symlink(baked_project: Path) -> None:
     assert claude_skills.readlink() == Path("..") / ".agents" / "skills"
 
 
+def test_claude_rules_stays_a_symlink(baked_project: Path) -> None:
+    """.claude/rules survives baking as a real symlink into .agents/rules."""
+    claude_rules = baked_project / ".claude" / "rules"
+    assert claude_rules.is_symlink()
+    assert claude_rules.readlink() == Path("..") / ".agents" / "rules"
+
+
 def test_renovate_maintains_lock_file(baked_project: Path) -> None:
     """Renovate refreshes pnpm-lock.yaml and merges it once CI passes."""
     with (baked_project / "renovate.json").open(encoding="utf-8") as f_in:
