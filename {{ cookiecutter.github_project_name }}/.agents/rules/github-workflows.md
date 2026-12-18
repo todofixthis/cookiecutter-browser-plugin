@@ -1,6 +1,6 @@
 ---
 paths:
-  - ".github/workflows/**"
+  - '.github/workflows/**'
 ---
 
 # GitHub workflow gotchas
