@@ -4,6 +4,7 @@ Before writing code, check:
 
 - `docs/adr/INDEX.md` — prior decisions (don't re-litigate)
 - `docs/superpowers/plans/` — current implementation plan, if one exists
+- `.agents/rules/` — further rules, scoped to particular paths. Claude Code loads one when you read a file it covers; in another harness, read it yourself
 
 ## Architecture Decision Records
 
@@ -71,4 +72,4 @@ Place comments on the line preceding the code they document, not as trailing com
 
 ## Git Worktrees
 
-Use the `using-git-worktrees` skill; it creates worktrees via the native `EnterWorktree` tool under `.claude/worktrees/` (gitignored). Don't hand-roll `git worktree add` when the native tool is available. Keep `.claude/` a real directory (only `.claude/skills` is a symlink into `.agents/skills`) — the native tool refuses to run if `.claude` itself is a symlink.
+Use the `using-git-worktrees` skill; it creates worktrees via the native `EnterWorktree` tool under `.claude/worktrees/` (gitignored). Don't hand-roll `git worktree add` when the native tool is available. Keep `.claude/` a real directory (only `.claude/skills` and `.claude/rules` are symlinks, into `.agents/`) — the native tool refuses to run if `.claude` itself is a symlink.
